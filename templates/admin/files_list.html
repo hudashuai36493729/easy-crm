@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}文件管理{% endblock %}
+{% block page_title %}文件管理{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-header">上传文件</div>
+  <div class="card-body">
+    <form class="row g-2 align-items-end" method="post" action="{{ url_for('admin.file_upload') }}"
+          enctype="multipart/form-data">
+      <div class="col-md-6">
+        <label class="form-label">选择文件</label>
+        <input type="file" class="form-control" name="file" required>
+        <div class="form-text">
+          允许类型：{{ allowed_exts|join(', ') }}；单个文件最大 {{ max_mb }}MB。
+        </div>
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-primary"><i class="bi bi-upload"></i> 上传</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">文件列表</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:60px">ID</th>
+            <th>文件名</th>
+            <th>大小</th>
+            <th>上传人</th>
+            <th>上传时间</th>
+            <th class="text-center">下载次数</th>
+            <th class="text-end" style="width:170px">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in files %}
+          <tr>
+            <td>{{ f.id }}</td>
+            <td><i class="bi bi-file-earmark me-1"></i>{{ f.filename }}</td>
+            <td>{{ human_size(f.size) }}</td>
+            <td>{{ f.uploader_name or f.uploader_username or '-' }}</td>
+            <td class="small">{{ f.created_at }}</td>
+            <td class="text-center">{{ f.download_count | default(0) }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.file_download', fid=f.id) }}">
+                <i class="bi bi-download"></i> 下载
+              </a>
+              <form class="d-inline" method="post" action="{{ url_for('admin.file_delete', fid=f.id) }}"
+                    data-confirm="确定删除文件[{{ f.filename }}]吗？磁盘文件将一并删除。">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> 删除</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">暂无文件</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

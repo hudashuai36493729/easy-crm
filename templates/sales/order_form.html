@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">{{ title }}</div>
+  <div class="card-body">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">客户 <span class="text-danger">*</span></label>
+          <select class="form-select" name="customer_id" id="customer_id" required>
+            <option value="">请选择客户</option>
+            {% for c in customers %}
+            <option value="{{ c.id }}" {% if v.customer_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">关联销售机会（可选）</label>
+          <select class="form-select" name="opportunity_id" id="opportunity_id">
+            <option value="">不关联机会</option>
+            {% for op in opportunities %}
+            <option value="{{ op.id }}" {% if v.opportunity_id == op.id %}selected{% endif %} data-customer="{{ op.customer_id }}">{{ op.name }}（{{ op.customer_name }}·{{ op.stage }}）</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">下单日期</label>
+          <input type="date" class="form-control" name="order_date" value="{{ v.order_date }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">状态</label>
+          <select class="form-select" name="status">
+            {% for d in statuses %}<option value="{{ d.label }}" {% if v.status==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">负责人</label>
+          <select class="form-select" name="user_id">
+            {% for u in users %}
+            <option value="{{ u.id }}" {% if v.user_id == u.id %}selected{% endif %}>{{ u.real_name or u.username }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">订单明细 <span class="text-danger">*</span></label>
+          <table class="table table-bordered table-sm align-middle mb-1" id="items-table">
+            <thead class="table-light">
+              <tr>
+                <th style="width:46%">产品</th><th style="width:16%">单价</th>
+                <th style="width:14%">数量</th><th style="width:14%">小计</th><th style="width:8%"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for it in rows %}
+              <tr class="item-row">
+                <td>
+                  <select class="form-select product-select" name="product_id[]">
+                    <option value="">请选择产品</option>
+                    {% for p in products %}
+                    <option value="{{ p.id }}" data-price="{{ p.price }}" {% if it.product_id == p.id %}selected{% endif %}>{{ p.name }}{% if p.model %}（{{ p.model }}）{% endif %} ¥{{ fmt_money(p.price) }}</option>
+                    {% endfor %}
+                  </select>
+                </td>
+                <td><input class="form-control item-price" value="{{ '%.2f'|format(it.price) if it.price else '' }}" readonly></td>
+                <td><input type="number" class="form-control item-qty" name="quantity[]" value="{{ it.quantity }}" min="1" step="1"></td>
+                <td class="text-end item-subtotal">¥0.00</td>
+                <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger remove-row" title="删除该行"><i class="bi bi-x-lg"></i></button></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <div class="d-flex justify-content-between align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-primary" id="add-row"><i class="bi bi-plus-lg"></i> 添加一行</button>
+            <div class="fs-5">订单总额：<span class="text-danger fw-bold" id="order-total">¥0.00</span></div>
+          </div>
+        </div>
+        <div class="col-12">
+          <label class="form-label">备注</label>
+          <textarea class="form-control" name="remark" rows="2">{{ v.remark }}</textarea>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> 保存</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('sales.orders') }}">返回</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var PRODUCTS = {{ products | tojson }};
+  var PRICE_BY_ID = {};
+  PRODUCTS.forEach(function (p) { PRICE_BY_ID[p.id] = p.price; });
+
+  function fmt(v) { return '¥' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  function recalc() {
+    var total = 0;
+    document.querySelectorAll('#items-table tbody tr').forEach(function (tr) {
+      var sel = tr.querySelector('.product-select');
+      var qty = parseInt(tr.querySelector('.item-qty').value) || 0;
+      var price = sel.value ? PRICE_BY_ID[sel.value] : 0;
+      tr.querySelector('.item-price').value = price ? price.toFixed(2) : '';
+      var sub = price * qty;
+      tr.querySelector('.item-subtotal').textContent = fmt(sub);
+      total += sub;
+    });
+    document.getElementById('order-total').textContent = fmt(total);
+  }
+
+  // 添加一行：克隆第一行模板并清空选择与数量
+  document.getElementById('add-row').addEventListener('click', function () {
+    var tbody = document.querySelector('#items-table tbody');
+    var template = tbody.querySelector('tr');
+    var tr = template.cloneNode(true);
+    tr.querySelectorAll('input').forEach(function (i) { i.value = (i.classList.contains('item-qty') ? '1' : ''); });
+    tr.querySelectorAll('select').forEach(function (s) { s.value = ''; });
+    tbody.appendChild(tr);
+    recalc();
+  });
+
+  // 删除行（至少保留一行）
+  document.getElementById('items-table').addEventListener('click', function (e) {
+    if (e.target.closest('.remove-row')) {
+      var rows = document.querySelectorAll('#items-table tbody tr');
+      if (rows.length > 1) { e.target.closest('tr').remove(); recalc(); }
+    }
+  });
+
+  document.getElementById('items-table').addEventListener('change', function (e) {
+    if (e.target.classList.contains('product-select') || e.target.classList.contains('item-qty')) { recalc(); }
+  });
+  document.getElementById('items-table').addEventListener('input', function (e) {
+    if (e.target.classList.contains('item-qty')) { recalc(); }
+  });
+
+  // 客户变化时过滤机会下拉：只显示所选客户的机会
+  var customerSel = document.getElementById('customer_id');
+  var oppSel = document.getElementById('opportunity_id');
+  function filterOpps() {
+    var cid = customerSel.value;
+    var any = false;
+    Array.prototype.forEach.call(oppSel.options, function (opt) {
+      if (!opt.value) { return; }
+      var show = !cid || opt.getAttribute('data-customer') == cid;
+      opt.hidden = !show;
+      if (show) { any = true; }
+    });
+    if (!cid) { oppSel.value = ''; }
+  }
+  customerSel.addEventListener('change', function () {
+    filterOpps();
+    if (!oppSel.value) { oppSel.value = ''; }
+    var prev = oppSel.options[oppSel.selectedIndex];
+    if (prev && prev.hidden) { oppSel.value = ''; }
+  });
+  filterOpps();
+  recalc();
+})();
+</script>
+{% endblock %}

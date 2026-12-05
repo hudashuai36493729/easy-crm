@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}角色权限{% endblock %}
+{% block page_title %}角色权限{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>角色列表</span>
+    <a href="{{ url_for('admin.role_new') }}" class="btn btn-sm btn-success">
+      <i class="bi bi-plus-lg"></i> 新增角色
+    </a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:60px">ID</th>
+            <th>角色名</th>
+            <th>编码</th>
+            <th>描述</th>
+            <th class="text-center">用户数</th>
+            <th class="text-center">权限数</th>
+            <th class="text-end" style="width:200px">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in roles %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>
+              {{ r.name }}
+              {% if r.is_builtin %}<span class="badge bg-warning text-dark ms-1">内置</span>{% endif %}
+            </td>
+            <td><code>{{ r.code }}</code></td>
+            <td>{{ r.description or '-' }}</td>
+            <td class="text-center">{{ r.user_count }}</td>
+            <td class="text-center"><span class="badge bg-info">{{ r.perm_count }}</span></td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.role_edit', rid=r.id) }}">
+                <i class="bi bi-shield-lock"></i> {% if r.code == 'admin' %}查看权限{% else %}权限设置{% endif %}
+              </a>
+              {% if not r.is_builtin %}
+              <form class="d-inline" method="post" action="{{ url_for('admin.role_delete', rid=r.id) }}"
+                    data-confirm="确定删除角色[{{ r.name }}]吗？该角色下无用户时才能删除。">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> 删除</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">暂无角色</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

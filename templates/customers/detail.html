@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block page_title %}客户详情{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span><i class="bi bi-building me-1"></i>{{ c.name }}</span>
+    <div class="d-flex gap-1 flex-wrap">
+      {% if has_perm('followup:create') %}
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('customer_ext.followup_create', customer_id=c.id) }}">新增跟进</a>
+      {% endif %}
+      {% if has_perm('contact:create') %}
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('customer_ext.contact_create', customer_id=c.id) }}">新增联系人</a>
+      {% endif %}
+      {% if has_perm('opportunity:create') %}
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('sales.opportunity_create', customer_id=c.id) }}">新增机会</a>
+      {% endif %}
+      {% if has_perm('order:create') %}
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('sales.order_create', customer_id=c.id) }}">新增订单</a>
+      {% endif %}
+      {% if has_perm('service:create') %}
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('service.service_create', customer_id=c.id) }}">新增服务</a>
+      {% endif %}
+      {% if has_perm('customer:edit') %}
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('customers.edit', cid=c.id) }}">编辑</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-6 col-md-3"><div class="detail-label">客户等级</div><div class="detail-value">{{ c.level }}</div></div>
+      <div class="col-6 col-md-3"><div class="detail-label">状态</div>
+        <div class="detail-value"><span class="badge {% if c.status=='正常' %}bg-success{% elif c.status=='流失预警' %}bg-warning text-dark{% elif c.status=='暂缓流失' %}bg-info{% else %}bg-dark{% endif %}">{{ c.status }}</span></div></div>
+      <div class="col-6 col-md-3"><div class="detail-label">负责人</div><div class="detail-value">{{ owner.real_name or owner.username if owner else '未分配' }}</div></div>
+      <div class="col-6 col-md-3"><div class="detail-label">信用等级</div><div class="detail-value">{{ c.credit_level or '—' }}</div></div>
+      <div class="col-6 col-md-3"><div class="detail-label">行业</div><div class="detail-value">{{ c.industry or '—' }}</div></div>
+      <div class="col-6 col-md-3"><div class="detail-label">来源</div><div class="detail-value">{{ c.source or '—' }}</div></div>
+      <div class="col-6 col-md-3"><div class="detail-label">地区</div><div class="detail-value">{{ c.region or '—' }}</div></div>
+      <div class="col-6 col-md-3"><div class="detail-label">电话</div><div class="detail-value">{{ c.phone or '—' }}</div></div>
+      <div class="col-6 col-md-3"><div class="detail-label">邮箱</div><div class="detail-value">{{ c.email or '—' }}</div></div>
+      <div class="col-6 col-md-3"><div class="detail-label">网站</div><div class="detail-value">{{ c.website or '—' }}</div></div>
+      <div class="col-6 col-md-3"><div class="detail-label">创建时间</div><div class="detail-value">{{ c.created_at }}</div></div>
+      <div class="col-6 col-md-3"><div class="detail-label">地址</div><div class="detail-value">{{ c.address or '—' }}</div></div>
+      <div class="col-12"><div class="detail-label">备注</div><div class="detail-value">{{ c.remark or '—' }}</div></div>
+    </div>
+    {% if has_perm('customer:assign') %}
+    <form class="row g-2 mt-3 align-items-end border-top pt-3" method="post"
+          action="{{ url_for('customers.assign', cid=c.id) }}">
+      <div class="col-auto"><label class="form-label mb-0 small">调整负责人</label></div>
+      <div class="col-auto">
+        <select class="form-select form-select-sm" name="owner_id" required>
+          {% for u in users %}<option value="{{ u.id }}" {% if c.owner_id == u.id %}selected{% endif %}>{{ u.real_name or u.username }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-auto"><button class="btn btn-sm btn-outline-primary">分配</button></div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="card-header">联系人（{{ contacts|length }}）</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>姓名</th><th>职位</th><th>电话</th><th>邮箱</th></tr></thead>
+          <tbody>
+            {% for ct in contacts %}
+            <tr>
+              <td>{{ ct.name }}{% if ct.is_main %} <span class="badge bg-info">首要</span>{% endif %}</td>
+              <td>{{ ct.position or '—' }}</td>
+              <td>{{ ct.phone or '—' }}</td>
+              <td>{{ ct.email or '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">暂无联系人</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header">跟进记录（{{ followups|length }}）</div>
+      <div class="card-body py-2">
+        {% for f in followups %}
+        <div class="border-bottom py-2">
+          <div class="small text-muted">{{ f.created_at }} · {{ f.user_name or '—' }} · {{ f.method or '未注明方式' }}</div>
+          <div>{{ f.content }}</div>
+          {% if f.next_time %}<div class="small text-primary">下次跟进：{{ f.next_time }}</div>{% endif %}
+        </div>
+        {% else %}
+        <div class="text-muted small py-2">暂无跟进记录</div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header">客户关怀（{{ cares|length }}）</div>
+      <div class="card-body py-2">
+        {% for ca in cares %}
+        <div class="border-bottom py-2">
+          <div class="small text-muted">{{ ca.care_date }} · {{ ca.type or '—' }} · {{ ca.user_name or '—' }}</div>
+          <div>{{ ca.content }}</div>
+        </div>
+        {% else %}
+        <div class="text-muted small py-2">暂无关怀记录</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="card-header">销售机会（{{ opportunities|length }}）</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>机会名称</th><th>金额</th><th>阶段</th><th>状态</th></tr></thead>
+          <tbody>
+            {% for o in opportunities %}
+            <tr>
+              <td>{{ o.name }}</td>
+              <td>¥{{ fmt_money(o.amount) }}</td>
+              <td>{{ o.stage }}</td>
+              <td>{% if o.status == 1 %}<span class="badge bg-success">进行中</span>{% else %}<span class="badge bg-secondary">已关闭</span>{% endif %}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">暂无销售机会</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header">历史订单（{{ orders|length }}）</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>订单号</th><th>金额</th><th>状态</th><th>日期</th></tr></thead>
+          <tbody>
+            {% for od in orders %}
+            <tr>
+              <td><a href="{{ url_for('sales.order_detail', oid=od.id) }}">{{ od.order_no }}</a></td>
+              <td>¥{{ fmt_money(od.total_amount) }}</td>
+              <td>{{ od.status }}</td>
+              <td>{{ od.order_date[:10] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">暂无订单</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header">服务记录（{{ services|length }}）</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>主题</th><th>类型</th><th>状态</th><th>处理人</th></tr></thead>
+          <tbody>
+            {% for s in services %}
+            <tr>
+              <td><a href="{{ url_for('service.service_detail', sid=s.id) }}">{{ s.title }}</a></td>
+              <td>{{ s.type or '—' }}</td>
+              <td>{{ s.status }}</td>
+              <td>{{ s.assignee_name or '未分配' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">暂无服务记录</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header">转移 / 流失记录</div>
+      <div class="card-body py-2">
+        {% for t in transfers %}
+        <div class="border-bottom py-1 small">【转移】{{ t.created_at }}：{{ t.from_name or '—' }} → {{ t.to_name or '—' }}{% if t.reason %}（{{ t.reason }}）{% endif %}</div>
+        {% endfor %}
+        {% for lr in loss_records %}
+        <div class="border-bottom py-1 small">【{{ lr.type }}】{{ lr.created_at }}{% if lr.reason %}：{{ lr.reason }}{% endif %}</div>
+        {% endfor %}
+        {% if not transfers and not loss_records %}
+        <div class="text-muted small py-2">暂无记录</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

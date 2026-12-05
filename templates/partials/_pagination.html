@@ -1,0 +1,22 @@
+{% if pg and pg.pages > 1 %}
+<nav class="d-flex align-items-center justify-content-end gap-2 mt-3 flex-wrap">
+  <div class="small text-muted me-2">共 {{ pg.total }} 条 / {{ pg.pages }} 页</div>
+  <ul class="pagination pagination-sm mb-0">
+    <li class="page-item {% if not pg.has_prev %}disabled{% endif %}">
+      <a class="page-link" href="{{ page_url(pg.page - 1) }}">上一页</a>
+    </li>
+    {% set start = [pg.page - 2, 1] | max %}
+    {% set end = [pg.page + 2, pg.pages] | min %}
+    {% for p in range(start, end + 1) %}
+      <li class="page-item {% if p == pg.page %}active{% endif %}">
+        <a class="page-link" href="{{ page_url(p) }}">{{ p }}</a>
+      </li>
+    {% endfor %}
+    <li class="page-item {% if not pg.has_next %}disabled{% endif %}">
+      <a class="page-link" href="{{ page_url(pg.page + 1) }}">下一页</a>
+    </li>
+  </ul>
+</nav>
+{% elif pg and pg.total > 0 %}
+<div class="small text-muted text-end mt-3">共 {{ pg.total }} 条</div>
+{% endif %}

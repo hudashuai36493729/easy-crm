@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block page_title %}个人资料{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">个人资料</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('auth.profile') }}">
+          <div class="mb-3">
+            <label class="form-label">账号</label>
+            <input class="form-control" value="{{ u.username }}" disabled>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">姓名</label>
+            <input class="form-control" name="real_name" value="{{ u.real_name or '' }}" placeholder="请输入姓名">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">手机号</label>
+            <input class="form-control" name="phone" value="{{ u.phone or '' }}" placeholder="请输入手机号">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">邮箱</label>
+            <input class="form-control" name="email" value="{{ u.email or '' }}" placeholder="请输入邮箱">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">角色</label>
+            <input class="form-control" value="{{ u.role_name or '未分配角色' }}" disabled>
+          </div>
+          <div class="text-muted small mb-3">最近登录：{{ u.last_login or '—' }}</div>
+          <button class="btn btn-primary">保存资料</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">修改密码</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('auth.change_password') }}">
+          <div class="mb-3">
+            <label class="form-label">原密码</label>
+            <input type="password" class="form-control" name="old_password" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">新密码（不少于 6 位）</label>
+            <input type="password" class="form-control" name="new_password" minlength="6" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">确认新密码</label>
+            <input type="password" class="form-control" name="confirm_password" minlength="6" required>
+          </div>
+          <button class="btn btn-warning">修改密码</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block page_title %}服务详情{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>服务详情</span>
+    <div>
+      {% if has_perm('service:delete') %}
+      <form class="d-inline" method="post" action="{{ url_for('service.service_delete', sid=s.id) }}"
+            data-confirm="确定删除服务「{{ s.title }}」吗？">
+        <button class="btn btn-sm btn-outline-danger">删除</button>
+      </form>
+      {% endif %}
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('service.services') }}">返回列表</a>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-8"><div class="text-muted small">服务主题</div><div class="fs-5">{{ s.title }}</div></div>
+      <div class="col-md-2"><div class="text-muted small">类型</div><div>{{ s.type }}</div></div>
+      <div class="col-md-2"><div class="text-muted small">状态</div>
+        <div>
+          {% if s.status == '待处理' %}<span class="badge bg-warning text-dark">待处理</span>
+          {% elif s.status == '处理中' %}<span class="badge bg-info text-dark">处理中</span>
+          {% elif s.status == '已完成' %}<span class="badge bg-success">已完成</span>
+          {% else %}<span class="badge bg-secondary">{{ s.status }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="col-md-4"><div class="text-muted small">客户</div><div><a href="{{ url_for('customers.detail', cid=s.customer_id) }}">{{ s.customer_name }}</a></div></div>
+      <div class="col-md-4"><div class="text-muted small">客户电话</div><div>{{ s.customer_phone or '—' }}</div></div>
+      <div class="col-md-4"><div class="text-muted small">创建时间</div><div>{{ s.created_at[:16] }}</div></div>
+      <div class="col-md-4"><div class="text-muted small">处理人</div><div>{{ s.assignee_name or '未分配' }}</div></div>
+      <div class="col-md-4"><div class="text-muted small">创建人</div><div>{{ s.creator_name or '—' }}</div></div>
+      <div class="col-12">
+        <div class="text-muted small">服务内容</div>
+        <div class="border rounded p-3 bg-light">{{ s.content or '—' }}</div>
+      </div>
+      {% if s.handler_result %}
+      <div class="col-md-6">
+        <div class="text-muted small">处理结果</div>
+        <div class="border rounded p-3 bg-light">{{ s.handler_result }}</div>
+      </div>
+      {% endif %}
+      {% if s.feedback %}
+      <div class="col-md-6">
+        <div class="text-muted small">客户反馈</div>
+        <div class="border rounded p-3 bg-light">{{ s.feedback }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if s.status != '已完成' %}
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">分配处理人</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('service.service_assign', sid=s.id) }}">
+          <div class="mb-3">
+            <label class="form-label">处理人 <span class="text-danger">*</span></label>
+            <select class="form-select" name="assignee_id" required>
+              <option value="">请选择处理人</option>
+              {% for u in users %}
+              <option value="{{ u.id }}" {% if s.assignee_id == u.id %}selected{% endif %}>{{ u.real_name or u.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="text-muted small mb-2">分配后服务状态自动变为「处理中」</div>
+          <button class="btn btn-primary" {% if not has_perm('service:assign') %}disabled{% endif %}><i class="bi bi-person-check"></i> 分配</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">处理完成</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('service.service_finish', sid=s.id) }}">
+          <div class="mb-3">
+            <label class="form-label">处理结果 <span class="text-danger">*</span></label>
+            <textarea class="form-control" name="handler_result" rows="3" required placeholder="请填写处理结果"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">客户反馈</label>
+            <textarea class="form-control" name="feedback" rows="2" placeholder="选填"></textarea>
+          </div>
+          <div class="text-muted small mb-2">完成后服务状态变为「已完成」</div>
+          <button class="btn btn-success" {% if not has_perm('service:handle') %}disabled{% endif %}><i class="bi bi-check2-circle"></i> 处理完成</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

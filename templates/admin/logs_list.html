@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}操作日志{% endblock %}
+{% block page_title %}操作日志{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <form class="row g-2 align-items-center" method="get" action="{{ url_for('admin.logs') }}">
+      <div class="col-auto">
+        <select class="form-select form-select-sm" name="module">
+          <option value="">全部模块</option>
+          {% for m in modules %}
+          <option value="{{ m.module }}" {% if f.get('module') == m.module %}selected{% endif %}>{{ m.module }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <input type="text" class="form-control form-control-sm" name="action" placeholder="动作关键词"
+               value="{{ f.get('action','') }}">
+      </div>
+      <div class="col-auto">
+        <input type="text" class="form-control form-control-sm" name="keyword" placeholder="用户/详情关键词"
+               value="{{ f.get('keyword','') }}">
+      </div>
+      <div class="col-auto">
+        <input type="date" class="form-control form-control-sm" name="start" value="{{ f.get('start','') }}">
+      </div>
+      <div class="col-auto">
+        <input type="date" class="form-control form-control-sm" name="end" value="{{ f.get('end','') }}">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-sm btn-primary"><i class="bi bi-search"></i> 查询</button>
+        <a href="{{ url_for('admin.logs') }}" class="btn btn-sm btn-outline-secondary">重置</a>
+      </div>
+    </form>
+    {% if cur_user.role_code == 'admin' %}
+    <form method="post" action="{{ url_for('admin.logs_clear') }}"
+          data-confirm="确定清空全部操作日志吗？此操作不可恢复。">
+      <button class="btn btn-sm btn-danger"><i class="bi bi-eraser"></i> 清空日志</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:70px">ID</th>
+            <th style="width:170px">时间</th>
+            <th>用户</th>
+            <th>模块</th>
+            <th>动作</th>
+            <th>详情</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in logs %}
+          <tr>
+            <td>{{ l.id }}</td>
+            <td class="small">{{ l.created_at }}</td>
+            <td>{{ l.username or '-' }}</td>
+            <td><span class="badge bg-secondary">{{ l.module or '-' }}</span></td>
+            <td>{{ l.action }}</td>
+            <td class="small text-muted">{{ l.detail or '-' }}</td>
+            <td class="small">{{ l.ip or '-' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">暂无日志记录</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include "partials/_pagination.html" %}
+</div>
+{% endblock %}

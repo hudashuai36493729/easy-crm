@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}数据字典{% endblock %}
+{% block page_title %}数据字典{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>字典类型</span>
+    <a href="{{ url_for('admin.dict_type_new') }}" class="btn btn-sm btn-success">
+      <i class="bi bi-plus-lg"></i> 新增类型
+    </a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:60px">ID</th>
+            <th>编码</th>
+            <th>名称</th>
+            <th class="text-center">条目数</th>
+            <th>描述</th>
+            <th class="text-end" style="width:230px">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in types %}
+          <tr>
+            <td>{{ t.id }}</td>
+            <td><code>{{ t.code }}</code></td>
+            <td>{{ t.name }}</td>
+            <td class="text-center"><span class="badge bg-info">{{ t.item_count }}</span></td>
+            <td>{{ t.remark or '-' }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.dict_items_list', tid=t.id) }}">
+                <i class="bi bi-list-ul"></i> 条目管理
+              </a>
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.dict_type_edit', tid=t.id) }}">
+                <i class="bi bi-pencil"></i> 编辑
+              </a>
+              <form class="d-inline" method="post" action="{{ url_for('admin.dict_type_delete', tid=t.id) }}"
+                    data-confirm="确定删除字典类型[{{ t.code }}]吗？其下 {{ t.item_count }} 个条目将一并删除。">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> 删除</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">暂无字典类型</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

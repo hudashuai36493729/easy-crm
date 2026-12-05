@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">{{ title }}</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          <div class="mb-3">
+            <label class="form-label">类型编码 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="code" value="{{ t.code if t else '' }}"
+                   placeholder="如 customer_level" required>
+            <div class="form-text">编码唯一，用于程序内 dict_items('编码') 引用。</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">类型名称 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="name" value="{{ t.name if t else '' }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">描述</label>
+            <textarea class="form-control" name="remark" rows="3">{{ t.remark if t and t.remark else '' }}</textarea>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary"><i class="bi bi-check-lg"></i> 保存</button>
+            <a href="{{ url_for('admin.dict_types') }}" class="btn btn-outline-secondary">返回</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

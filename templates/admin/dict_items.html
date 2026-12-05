@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}字典条目：{{ t.name }}{% endblock %}
+{% block page_title %}字典条目 <span class="text-muted fs-6">[{{ t.code }}] {{ t.name }}</span>{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>共 {{ items|length }} 个条目</span>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin.dict_item_new', tid=t.id) }}" class="btn btn-sm btn-success">
+        <i class="bi bi-plus-lg"></i> 新增条目
+      </a>
+      <a href="{{ url_for('admin.dict_types') }}" class="btn btn-sm btn-outline-secondary">返回类型列表</a>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="width:60px">ID</th>
+            <th>条目名称</th>
+            <th class="text-center">排序</th>
+            <th class="text-center">状态</th>
+            <th class="text-end" style="width:170px">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for it in items %}
+          <tr>
+            <td>{{ it.id }}</td>
+            <td>{{ it.label }}</td>
+            <td class="text-center">{{ it.sort }}</td>
+            <td class="text-center">
+              {% if it.enabled == 1 %}<span class="badge bg-success">启用</span>
+              {% else %}<span class="badge bg-secondary">停用</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.dict_item_edit', iid=it.id) }}">
+                <i class="bi bi-pencil"></i> 编辑
+              </a>
+              <form class="d-inline" method="post" action="{{ url_for('admin.dict_item_delete', iid=it.id) }}"
+                    data-confirm="确定删除条目[{{ it.label }}]吗？">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> 删除</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">暂无条目，点击右上角新增</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

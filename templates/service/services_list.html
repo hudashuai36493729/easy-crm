@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block page_title %}服务管理{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form class="row g-2 align-items-end" data-search-form>
+      <div class="col-6 col-md-4 col-xl-3">
+        <label class="form-label">客户关键词</label>
+        <input class="form-control" name="keyword" value="{{ f.get('keyword','') }}" placeholder="客户名称/服务主题">
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label">类型</label>
+        <select class="form-select" name="type">
+          <option value="">全部</option>
+          {% for d in types %}<option value="{{ d.label }}" {% if f.get('type')==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label">状态</label>
+        <select class="form-select" name="status">
+          <option value="">全部</option>
+          {% for st in statuses %}<option value="{{ st }}" {% if f.get('status')==st %}selected{% endif %}>{{ st }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label">处理人</label>
+        <select class="form-select" name="assignee_id">
+          <option value="">全部</option>
+          {% for u in users %}
+          <option value="{{ u.id }}" {% if f.get('assignee_id')==(u.id|string) %}selected{% endif %}>{{ u.real_name or u.username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-auto d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-search"></i> 查询</button>
+        <button type="button" class="btn btn-outline-secondary" data-reset-form>重置</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>服务记录列表</span>
+    {% if has_perm('service:create') %}
+    <a class="btn btn-sm btn-primary" href="{{ url_for('service.service_create') }}"><i class="bi bi-plus-lg"></i> 新增服务</a>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>客户</th><th>主题</th><th>类型</th><th>状态</th>
+          <th>处理人</th><th>创建时间</th><th class="text-end">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in services %}
+        <tr>
+          <td>{{ s.id }}</td>
+          <td><a href="{{ url_for('customers.detail', cid=s.customer_id) }}">{{ s.customer_name }}</a></td>
+          <td><a href="{{ url_for('service.service_detail', sid=s.id) }}">{{ s.title }}</a></td>
+          <td>{{ s.type }}</td>
+          <td>
+            {% if s.status == '待处理' %}<span class="badge bg-warning text-dark">待处理</span>
+            {% elif s.status == '处理中' %}<span class="badge bg-info text-dark">处理中</span>
+            {% elif s.status == '已完成' %}<span class="badge bg-success">已完成</span>
+            {% else %}<span class="badge bg-secondary">{{ s.status }}</span>{% endif %}
+          </td>
+          <td>{{ s.assignee_name or '未分配' }}</td>
+          <td>{{ s.created_at[:16] }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('service.service_detail', sid=s.id) }}">详情</a>
+            {% if has_perm('service:delete') %}
+            <form class="d-inline" method="post" action="{{ url_for('service.service_delete', sid=s.id) }}"
+                  data-confirm="确定删除服务「{{ s.title }}」吗？">
+              <button class="btn btn-sm btn-outline-danger">删除</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">暂无服务记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-body pb-2">{% include "partials/_pagination.html" %}</div>
+</div>
+{% endblock %}

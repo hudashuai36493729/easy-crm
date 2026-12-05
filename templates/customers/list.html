@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block page_title %}客户列表{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form class="row g-2 align-items-end" data-search-form>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label">关键词</label>
+        <input class="form-control" name="keyword" value="{{ f.get('keyword','') }}" placeholder="名称/电话/地区">
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label">行业</label>
+        <select class="form-select" name="industry">
+          <option value="">全部</option>
+          {% for d in industries %}<option value="{{ d.label }}" {% if f.get('industry')==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label">客户等级</label>
+        <select class="form-select" name="level">
+          <option value="">全部</option>
+          {% for d in levels %}<option value="{{ d.label }}" {% if f.get('level')==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label">状态</label>
+        <select class="form-select" name="status">
+          <option value="">全部</option>
+          {% for d in statuses %}<option value="{{ d.label }}" {% if f.get('status')==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label">负责人</label>
+        <select class="form-select" name="owner_id">
+          <option value="">全部</option>
+          {% for o in owners %}<option value="{{ o.id }}" {% if f.get('owner_id')==o.id|string %}selected{% endif %}>{{ o.real_name or o.username }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-auto d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-search"></i> 查询</button>
+        <button type="button" class="btn btn-outline-secondary" data-reset-form>重置</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>客户列表</span>
+    <div>
+      {% if has_perm('customer:export') %}
+      <a class="btn btn-sm btn-outline-success me-1" href="{{ url_for('customers.export', **request.args) }}">
+        <i class="bi bi-file-earmark-excel"></i> 导出Excel</a>
+      {% endif %}
+      {% if has_perm('customer:create') %}
+      <a class="btn btn-sm btn-primary" href="{{ url_for('customers.create') }}"><i class="bi bi-plus-lg"></i> 新增客户</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>客户名称</th><th>行业</th><th>等级</th><th>地区</th>
+          <th>电话</th><th>负责人</th><th>状态</th><th>创建时间</th><th class="text-end">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td>{{ c.id }}</td>
+          <td><a href="{{ url_for('customers.detail', cid=c.id) }}">{{ c.name }}</a></td>
+          <td>{{ c.industry or '—' }}</td>
+          <td><span class="badge {% if c.level=='重点客户' %}bg-danger{% elif c.level=='普通客户' %}bg-primary{% else %}bg-secondary{% endif %}">{{ c.level }}</span></td>
+          <td>{{ c.region or '—' }}</td>
+          <td>{{ c.phone or '—' }}</td>
+          <td>{{ c.owner_name or '未分配' }}</td>
+          <td><span class="badge {% if c.status=='正常' %}bg-success{% elif c.status=='流失预警' %}bg-warning text-dark{% elif c.status=='暂缓流失' %}bg-info{% else %}bg-dark{% endif %}">{{ c.status }}</span></td>
+          <td>{{ c.created_at[:10] }}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('customers.detail', cid=c.id) }}">详情</a>
+            {% if has_perm('customer:edit') %}
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('customers.edit', cid=c.id) }}">编辑</a>
+            {% endif %}
+            {% if has_perm('customer:delete') %}
+            <form class="d-inline" method="post" action="{{ url_for('customers.delete', cid=c.id) }}"
+                  data-confirm="确定删除客户「{{ c.name }}」吗？其联系人、跟进、订单等关联数据将一并删除！">
+              <button class="btn btn-sm btn-outline-danger">删除</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">暂无客户数据</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-body pb-2">{% include "partials/_pagination.html" %}</div>
+</div>
+{% endblock %}

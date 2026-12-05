@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block page_title %}产品分类{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">新增分类</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('sales.category_create') }}">
+          <div class="mb-3">
+            <label class="form-label">分类名称 <span class="text-danger">*</span></label>
+            <input class="form-control" name="name" required placeholder="请输入分类名称">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">备注</label>
+            <input class="form-control" name="remark" placeholder="选填">
+          </div>
+          <button class="btn btn-primary"><i class="bi bi-plus-lg"></i> 添加</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>分类列表</span>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('sales.products') }}">返回产品列表</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>ID</th><th>分类名称</th><th class="text-end">产品数</th><th>备注</th><th class="text-end">操作</th></tr>
+          </thead>
+          <tbody>
+            {% for c in categories %}
+            <tr>
+              <td>{{ c.id }}</td>
+              <td>{{ c.name }}</td>
+              <td class="text-end">{{ c.product_count }}</td>
+              <td>{{ c.remark or '' }}</td>
+              <td class="text-end">
+                <form class="d-inline" method="post" action="{{ url_for('sales.category_delete', cid=c.id) }}"
+                      data-confirm="确定删除分类「{{ c.name }}」吗？">
+                  <button class="btn btn-sm btn-outline-danger">删除</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">暂无分类数据</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

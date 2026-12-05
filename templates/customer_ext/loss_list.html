@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block page_title %}客户流失 - CRM 管理系统{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-person-x me-2"></i>客户流失管理</h4>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body py-3">
+    <form method="get" data-search-form>
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small mb-1">类型</label>
+          <select name="type" class="form-select form-select-sm">
+            <option value="">全部类型</option>
+            {% for t in loss_types %}
+            <option value="{{ t }}" {% if f.get('type','') == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">客户关键词</label>
+          <input type="text" name="keyword" value="{{ f.get('keyword','') }}" class="form-control form-control-sm" placeholder="客户名称关键词">
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i>搜索</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-reset-form><i class="bi bi-arrow-counterclockwise me-1"></i>重置</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>客户</th><th>当前状态</th><th>类型</th><th>原因</th><th>操作人</th><th>时间</th><th class="text-end">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td><a href="{{ url_for('customers.detail', cid=r.customer_id) }}">{{ r.customer_name or '-' }}</a></td>
+          <td>
+            {% if r.customer_status == '正常' %}<span class="badge text-bg-success">正常</span>
+            {% elif r.customer_status == '流失预警' %}<span class="badge text-bg-warning text-dark">流失预警</span>
+            {% elif r.customer_status == '暂缓流失' %}<span class="badge text-bg-info">暂缓流失</span>
+            {% elif r.customer_status == '已流失' %}<span class="badge text-bg-danger">已流失</span>
+            {% else %}<span class="badge text-bg-secondary">{{ r.customer_status }}</span>{% endif %}
+          </td>
+          <td>{{ r.type }}</td>
+          <td class="text-truncate" style="max-width: 260px;" title="{{ r.reason }}">{{ r.reason or '-' }}</td>
+          <td>{{ r.operator_name or '-' }}</td>
+          <td>{{ r.created_at }}</td>
+          <td class="text-end">
+            {% if has_perm("loss:manage") %}
+              {% if r.type == '流失预警' and r.customer_status in ('正常', '流失预警') %}
+              <form method="post" action="{{ url_for('customer_ext.loss_release', rid=r.id) }}" class="d-inline-flex gap-1" data-confirm="确定对客户「{{ r.customer_name }}」执行暂缓流失吗？">
+                <input type="text" name="reason" class="form-control form-control-sm" style="width: 140px;" placeholder="暂缓原因(可选)">
+                <button type="submit" class="btn btn-sm btn-outline-warning"><i class="bi bi-pause-circle"></i> 暂缓流失</button>
+              </form>
+              {% elif r.type == '暂缓流失' and r.customer_status == '暂缓流失' %}
+              <form method="post" action="{{ url_for('customer_ext.loss_confirm', rid=r.id) }}" class="d-inline-flex gap-1" data-confirm="确定确认客户「{{ r.customer_name }}」流失吗？此操作后客户状态变为「已流失」。">
+                <input type="text" name="reason" class="form-control form-control-sm" style="width: 140px;" placeholder="确认原因(可选)">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i> 确认流失</button>
+              </form>
+              {% else %}
+              <span class="text-muted">—</span>
+              {% endif %}
+            {% else %}
+            <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">暂无流失记录</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</div>
+{% endblock %}

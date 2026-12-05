@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">{{ title }}</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          <div class="mb-3">
+            <label class="form-label">用户名 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="username" value="{{ v.username }}" required>
+          </div>
+          {% if not user %}
+          <div class="mb-3">
+            <label class="form-label">密码 <span class="text-danger">*</span></label>
+            <input type="password" class="form-control" name="password" minlength="6" required
+                   placeholder="至少 6 位">
+          </div>
+          {% endif %}
+          <div class="mb-3">
+            <label class="form-label">姓名</label>
+            <input type="text" class="form-control" name="real_name" value="{{ v.real_name }}">
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">电话</label>
+              <input type="text" class="form-control" name="phone" value="{{ v.phone }}">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">邮箱</label>
+              <input type="email" class="form-control" name="email" value="{{ v.email }}">
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">角色 <span class="text-danger">*</span></label>
+              <select class="form-select" name="role_id" required>
+                <option value="">请选择角色</option>
+                {% for r in roles %}
+                <option value="{{ r.id }}" {% if v.role_id|int == r.id %}selected{% endif %}>{{ r.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">状态</label>
+              <select class="form-select" name="status">
+                <option value="1" {% if v.status|int == 1 %}selected{% endif %}>启用</option>
+                <option value="0" {% if v.status|int == 0 %}selected{% endif %}>停用</option>
+              </select>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary"><i class="bi bi-check-lg"></i> 保存</button>
+            <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">返回</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

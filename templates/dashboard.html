@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block title %}仪表盘 · {{ SYSTEM_NAME }}{% endblock %}
+{% block page_title %}仪表盘{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card">
+      <div class="stat-icon bg-primary"><i class="bi bi-people"></i></div>
+      <div><div class="stat-num">{{ total_customers }}</div><div class="stat-label">客户总数</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card">
+      <div class="stat-icon bg-info"><i class="bi bi-person-plus"></i></div>
+      <div><div class="stat-num">{{ month_new }}</div><div class="stat-label">本月新增</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card">
+      <div class="stat-icon bg-warning"><i class="bi bi-bullseye"></i></div>
+      <div><div class="stat-num">{{ total_opportunities }}</div><div class="stat-label">销售机会</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card">
+      <div class="stat-icon bg-success"><i class="bi bi-bag-check"></i></div>
+      <div><div class="stat-num">{{ total_orders }}</div><div class="stat-label">订单总数</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card">
+      <div class="stat-icon bg-secondary"><i class="bi bi-headset"></i></div>
+      <div><div class="stat-num">{{ pending_services }}</div><div class="stat-label">待处理服务</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="stat-card">
+      <div class="stat-icon bg-danger"><i class="bi bi-exclamation-triangle"></i></div>
+      <div><div class="stat-num">{{ warn_customers }}</div><div class="stat-label">流失预警</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>近 12 个月订单趋势</div>
+      <div class="card-body"><canvas id="orderTrendChart" height="120"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-pie-chart me-2 text-primary"></i>客户等级分布</div>
+      <div class="card-body"><canvas id="levelChart" height="120"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-calendar-check me-2 text-primary"></i>我的待办</div>
+      <div class="card-body p-0">
+        {% if my_todos %}
+          <ul class="list-group list-group-flush">
+            {% for t in my_todos %}
+              <li class="list-group-item d-flex justify-content-between align-items-center py-3 px-3">
+                <div>
+                  <a href="/customers/{{ t.customer_id }}" class="fw-semibold text-decoration-none">{{ t.customer_name }}</a>
+                  <div class="text-muted small mt-1">{{ t.content }}</div>
+                </div>
+                <span class="badge bg-info text-nowrap">{{ t.next_time }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted mb-0 px-3 py-4"><i class="bi bi-emoji-smile me-1"></i>暂无待办事项</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-chat-square-text me-2 text-primary"></i>最近跟进</div>
+      <div class="card-body p-0">
+        {% if recent_followups %}
+          <ul class="list-group list-group-flush">
+            {% for f in recent_followups %}
+              <li class="list-group-item py-3 px-3">
+                <div class="d-flex justify-content-between">
+                  <a href="/customers/{{ f.customer_id }}" class="fw-semibold text-decoration-none">{{ f.customer_name }}</a>
+                  <span class="text-muted small">{{ f.created_at }}</span>
+                </div>
+                <div class="text-muted small mt-1">{{ f.user_name }}：{{ f.content }}</div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted mb-0 px-3 py-4"><i class="bi bi-chat-dots me-1"></i>暂无跟进记录</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header text-danger"><i class="bi bi-exclamation-triangle me-2"></i>流失预警客户</div>
+      <div class="card-body p-0">
+        {% if warn_list %}
+          <ul class="list-group list-group-flush">
+            {% for c in warn_list %}
+              <li class="list-group-item py-3 px-3 d-flex justify-content-between align-items-center">
+                <div>
+                  <a href="/customers/{{ c.id }}" class="fw-semibold text-decoration-none">{{ c.name }}</a>
+                  <div class="text-muted small mt-1">负责人：{{ c.owner_name }}</div>
+                </div>
+                <span class="badge bg-danger">需关注</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted mb-0 px-3 py-4"><i class="bi bi-shield-check me-1"></i>暂无预警客户</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script>
+var orderCtx = document.getElementById('orderTrendChart').getContext('2d');
+new Chart(orderCtx, {
+  type: 'line',
+  data: {
+    labels: {{ order_labels | tojson }},
+    datasets: [{
+      label: '订单数',
+      data: {{ order_values | tojson }},
+      borderColor: '#6366f1',
+      backgroundColor: 'rgba(99, 102, 241, .14)',
+      fill: true,
+      tension: .4,
+      borderWidth: 2.5,
+      pointBackgroundColor: '#6366f1',
+      pointRadius: 4,
+      pointHoverRadius: 6
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef0f8' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+var levelCtx = document.getElementById('levelChart').getContext('2d');
+new Chart(levelCtx, {
+  type: 'doughnut',
+  data: {
+    labels: {{ level_labels | tojson }},
+    datasets: [{
+      data: {{ level_values | tojson }},
+      backgroundColor: ['#6366f1', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6'],
+      borderColor: '#ffffff',
+      borderWidth: 3
+    }]
+  },
+  options: {
+    cutout: '62%',
+    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14, boxWidth: 8 } } }
+  }
+});
+</script>
+{% endblock %}

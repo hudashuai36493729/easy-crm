@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block page_title %}联系人 - CRM 管理系统{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-person-lines-fill me-2"></i>联系人</h4>
+  {% if has_perm("contact:create") %}
+  <a href="{{ url_for('customer_ext.contact_create') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>新增联系人
+  </a>
+  {% endif %}
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body py-3">
+    <form method="get" data-search-form>
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label small mb-1">关键词</label>
+          <input type="text" name="keyword" value="{{ f.get('keyword','') }}" class="form-control form-control-sm" placeholder="姓名 / 电话 / 邮箱">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-1">客户名称</label>
+          <input type="text" name="customer" value="{{ f.get('customer','') }}" class="form-control form-control-sm" placeholder="客户名称关键词">
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i>搜索</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-reset-form><i class="bi bi-arrow-counterclockwise me-1"></i>重置</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>客户</th><th>姓名</th><th>性别</th><th>职位</th><th>电话</th><th>邮箱</th><th>首要</th><th class="text-end">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ct in contacts %}
+        <tr>
+          <td><a href="{{ url_for('customers.detail', cid=ct.customer_id) }}">{{ ct.customer_name or '-' }}</a></td>
+          <td>{{ ct.name }}</td>
+          <td>{{ ct.gender or '-' }}</td>
+          <td>{{ ct.position or '-' }}</td>
+          <td>{{ ct.phone or '-' }}</td>
+          <td>{{ ct.email or '-' }}</td>
+          <td>{% if ct.is_main %}<span class="badge text-bg-success">是</span>{% else %}<span class="badge text-bg-secondary">否</span>{% endif %}</td>
+          <td class="text-end">
+            {% if has_perm("contact:edit") %}
+            <a href="{{ url_for('customer_ext.contact_edit', id=ct.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square"></i> 编辑</a>
+            {% endif %}
+            {% if has_perm("contact:delete") %}
+            <form method="post" action="{{ url_for('customer_ext.contact_delete', id=ct.id) }}" class="d-inline" data-confirm="确定删除联系人「{{ ct.name }}」吗？">
+              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> 删除</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">暂无联系人数据</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+</div>
+{% endblock %}

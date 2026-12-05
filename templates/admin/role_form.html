@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">{{ title }}</div>
+  <div class="card-body">
+    {% if readonly %}
+    <div class="alert alert-warning py-2">
+      <i class="bi bi-shield-check"></i> 系统管理员角色拥有全部权限，仅支持查看，不允许修改。
+    </div>
+    {% endif %}
+    <form method="post" {% if readonly %}onsubmit="return false"{% endif %}>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label">角色名称 <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" name="name" value="{{ role.name if role else '' }}"
+                 {% if readonly %}disabled{% endif %} required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">角色编码 <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" name="code" value="{{ role.code if role else '' }}"
+                 {% if readonly %}disabled{% endif %} required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">描述</label>
+          <input type="text" class="form-control" name="description"
+                 value="{{ role.description if role and role.description else '' }}"
+                 {% if readonly %}disabled{% endif %}>
+        </div>
+      </div>
+
+      <h6 class="border-bottom pb-2 mb-3">权限点</h6>
+      {% for g in perm_groups %}
+      <div class="mb-3">
+        <div class="d-flex align-items-center mb-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary me-2 check-group"
+                  data-group="group-{{ loop.index }}">全选</button>
+          <span class="fw-bold">{{ g.module }}</span>
+        </div>
+        <div class="row" id="group-{{ loop.index }}">
+          {% for p in g.perms %}
+          <div class="col-md-3 col-sm-4 col-6 mb-2">
+            <div class="form-check">
+              <input class="form-check-input perm-check" type="checkbox" name="perm_codes"
+                     value="{{ p.code }}" id="perm-{{ p.id }}"
+                     {% if p.code in selected %}checked{% endif %}
+                     {% if readonly %}disabled{% endif %}>
+              <label class="form-check-label small" for="perm-{{ p.id }}"
+                     title="{{ p.code }}">{{ p.name }}</label>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+
+      {% if not readonly %}
+      <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> 保存</button>
+        <a href="{{ url_for('admin.roles') }}" class="btn btn-outline-secondary">返回</a>
+      </div>
+      {% else %}
+      <a href="{{ url_for('admin.roles') }}" class="btn btn-outline-secondary mt-3">返回</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // 权限分组全选/取消全选
+  document.querySelectorAll('.check-group').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var boxes = document.querySelectorAll('#' + btn.dataset.group + ' .perm-check:not(:disabled)');
+      var allChecked = boxes.length > 0 &&
+        Array.from(boxes).every(function (b) { return b.checked; });
+      boxes.forEach(function (b) { b.checked = !allChecked; });
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">
+        {{ title }}
+        {% if t %}<span class="text-muted small">[{{ t.code }}] {{ t.name }}</span>{% endif %}
+      </div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% if t %}
+          <input type="hidden" name="type_id" value="{{ t.id }}">
+          {% else %}
+          <div class="alert alert-danger py-2">缺少字典类型参数（请从条目管理页进入）。</div>
+          {% endif %}
+          <div class="mb-3">
+            <label class="form-label">条目名称 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="label"
+                   value="{{ item.label if item else '' }}" required>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">排序</label>
+              <input type="number" class="form-control" name="sort"
+                     value="{{ item.sort if item else 0 }}">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">状态</label>
+              <select class="form-select" name="enabled">
+                <option value="1" {% if not item or item.enabled == 1 %}selected{% endif %}>启用</option>
+                <option value="0" {% if item and item.enabled == 0 %}selected{% endif %}>停用</option>
+              </select>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary"><i class="bi bi-check-lg"></i> 保存</button>
+            <a href="{{ url_for('admin.dict_items_list', tid=t.id) if t else url_for('admin.dict_types') }}"
+               class="btn btn-outline-secondary">返回</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

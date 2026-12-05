@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · {{ SYSTEM_NAME }}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='bold' fill='white' text-anchor='middle' font-family='Arial'%3EE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="login-body">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="login-card p-4 p-sm-5">
+    <div class="login-logo mb-3"><i class="bi bi-lightning-charge-fill"></i></div>
+    <h1 class="login-title text-center mb-1"><span class="grad">Easy</span> CRM</h1>
+    <p class="login-sub text-center mb-4">轻盈 · 高效 · 客户关系管理</p>
+
+    {% include 'partials/_flash.html' %}
+
+    <form method="post" action="{{ url_for('auth.login', next=next_url) }}" autocomplete="off">
+      <div class="mb-3">
+        <label class="form-label">用户名</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-person"></i></span>
+          <input type="text" class="form-control" name="username" placeholder="请输入用户名" required autofocus>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">密码</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+          <input type="password" class="form-control" name="password" placeholder="请输入密码" required>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">验证码</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-patch-check"></i></span>
+          <input type="text" class="form-control" name="captcha" placeholder="输入右侧验证码" maxlength="4" required>
+          <img id="captchaImg" class="captcha-img" src="/captcha" onclick="this.src='/captcha?t='+Date.now()" title="点击刷新验证码" alt="验证码">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 py-2">登&nbsp;&nbsp;录</button>
+    </form>
+
+    <div class="demo-hint mt-4">
+      <i class="bi bi-key"></i>
+      <span>演示账号</span><code>admin</code><span>密码</span><code>admin123</code>
+    </div>
+  </div>
+</body>
+</html>

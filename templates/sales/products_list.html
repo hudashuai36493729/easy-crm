@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block page_title %}产品管理{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form class="row g-2 align-items-end" data-search-form>
+      <div class="col-6 col-md-4 col-xl-3">
+        <label class="form-label">关键词</label>
+        <input class="form-control" name="keyword" value="{{ f.get('keyword','') }}" placeholder="产品名称/型号">
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label">分类</label>
+        <select class="form-select" name="category_id">
+          <option value="">全部分类</option>
+          {% for c in categories %}
+          <option value="{{ c.id }}" {% if f.get('category_id')==(c.id|string) %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-auto d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-search"></i> 查询</button>
+        <button type="button" class="btn btn-outline-secondary" data-reset-form>重置</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>产品列表</span>
+    <div>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('sales.categories') }}"><i class="bi bi-tags"></i> 分类管理</a>
+      {% if has_perm('product:create') %}
+      <a class="btn btn-sm btn-primary" href="{{ url_for('sales.product_create') }}"><i class="bi bi-plus-lg"></i> 新增产品</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>分类</th><th>名称</th><th>型号</th><th>单位</th>
+          <th class="text-end">价格</th><th class="text-end">库存</th><th>备注</th><th class="text-end">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td>{{ p.id }}</td>
+          <td>{{ p.category_name or '—' }}</td>
+          <td>{{ p.name }}</td>
+          <td>{{ p.model or '—' }}</td>
+          <td>{{ p.unit or '—' }}</td>
+          <td class="text-end">¥{{ fmt_money(p.price) }}</td>
+          <td class="text-end">{{ p.stock }}</td>
+          <td class="text-truncate" style="max-width:220px">{{ p.remark or '' }}</td>
+          <td class="text-end text-nowrap">
+            {% if has_perm('product:edit') %}
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('sales.product_edit', pid=p.id) }}">编辑</a>
+            {% endif %}
+            {% if has_perm('product:delete') %}
+            <form class="d-inline" method="post" action="{{ url_for('sales.product_delete', pid=p.id) }}"
+                  data-confirm="确定删除产品「{{ p.name }}」吗？">
+              <button class="btn btn-sm btn-outline-danger">删除</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-4">暂无产品数据</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-body pb-2">{% include "partials/_pagination.html" %}</div>
+</div>
+{% endblock %}

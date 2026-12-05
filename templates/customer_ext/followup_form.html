@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block page_title %}{{ title }} - CRM 管理系统{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-journal-text me-2"></i>{{ title }}</h4>
+  <a href="{{ url_for('customer_ext.followup_index') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>返回列表
+  </a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">客户 <span class="text-danger">*</span></label>
+          <select name="customer_id" class="form-select" required>
+            <option value="">请选择客户</option>
+            {% for c in customers %}
+            <option value="{{ c.id }}" {% if v.customer_id|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">关联联系人</label>
+          <select name="contact_id" class="form-select">
+            <option value="">不关联联系人</option>
+            {% for c in contacts %}
+            <option value="{{ c.id }}" {% if v.contact_id|string == c.id|string %}selected{% endif %}>{{ c.customer_name }} - {{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">跟进方式</label>
+          <select name="method" class="form-select">
+            <option value="">未选择</option>
+            {% for m in methods %}
+            <option value="{{ m.label }}" {% if v.method == m.label %}selected{% endif %}>{{ m.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">下次跟进时间</label>
+          <input type="datetime-local" name="next_time" value="{{ v.next_time }}" class="form-control">
+        </div>
+        <div class="col-12">
+          <label class="form-label">跟进内容 <span class="text-danger">*</span></label>
+          <textarea name="content" rows="5" class="form-control" required placeholder="请填写本次跟进的具体内容">{{ v.content }}</textarea>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>保存</button>
+          <a href="{{ url_for('customer_ext.followup_index') }}" class="btn btn-outline-secondary">取消</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

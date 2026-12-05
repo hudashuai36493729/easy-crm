@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">{{ title }}</div>
+  <div class="card-body">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">客户名称 <span class="text-danger">*</span></label>
+          <input class="form-control" name="name" value="{{ v.name }}" required placeholder="请输入客户名称">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">负责人</label>
+          <select class="form-select" name="owner_id">
+            {% for o in owners %}
+            <option value="{{ o.id }}" {% if v.owner_id == o.id %}selected{% endif %}>{{ o.real_name or o.username }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">所属行业</label>
+          <select class="form-select" name="industry">
+            <option value="">请选择</option>
+            {% for d in industries %}<option value="{{ d.label }}" {% if v.industry==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">客户等级</label>
+          <select class="form-select" name="level">
+            {% for d in levels %}<option value="{{ d.label }}" {% if v.level==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">客户来源</label>
+          <select class="form-select" name="source">
+            <option value="">请选择</option>
+            {% for d in sources %}<option value="{{ d.label }}" {% if v.source==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">信用等级</label>
+          <select class="form-select" name="credit_level">
+            <option value="">请选择</option>
+            {% for d in credits %}<option value="{{ d.label }}" {% if v.credit_level==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">客户状态</label>
+          <select class="form-select" name="status">
+            {% for d in statuses %}<option value="{{ d.label }}" {% if v.status==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">所在地区</label>
+          <input class="form-control" name="region" value="{{ v.region }}" placeholder="如：北京 / 上海">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">联系电话</label>
+          <input class="form-control" name="phone" value="{{ v.phone }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">邮箱</label>
+          <input class="form-control" name="email" value="{{ v.email }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">网站</label>
+          <input class="form-control" name="website" value="{{ v.website }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label">详细地址</label>
+          <input class="form-control" name="address" value="{{ v.address }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label">备注</label>
+          <textarea class="form-control" name="remark" rows="3">{{ v.remark }}</textarea>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> 保存</button>
+        <a class="btn btn-outline-secondary" href="{% if customer %}{{ url_for('customers.detail', cid=customer.id) }}{% else %}{{ url_for('customers.index') }}{% endif %}">返回</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

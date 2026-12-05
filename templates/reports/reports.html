@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block page_title %}统计报表{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-primary"><i class="bi bi-people-fill"></i></div>
+      <div><div class="stat-num">{{ total_customers }}</div><div class="stat-label">客户总数</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-info"><i class="bi bi-graph-up-arrow"></i></div>
+      <div><div class="stat-num">{{ active_opportunities }}</div><div class="stat-label">进行中机会</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-success"><i class="bi bi-cash-coin"></i></div>
+      <div><div class="stat-num">{{ fmt_money(month_amount) }}</div><div class="stat-label">本月订单金额</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon bg-warning"><i class="bi bi-headset"></i></div>
+      <div><div class="stat-num">{{ pending_services }}</div><div class="stat-label">待处理服务</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-bar-chart-fill me-1"></i>机会阶段分布</div>
+      <div class="card-body"><canvas id="stageChart" height="240"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-graph-up me-1"></i>订单金额月度趋势（近 12 个月）</div>
+      <div class="card-body"><canvas id="orderTrendChart" height="240"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-pie-chart-fill me-1"></i>客户行业分布</div>
+      <div class="card-body"><canvas id="industryChart" height="240"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script>
+  // ① 机会阶段分布柱状图（labels/values 由后端计算并 tojson 注入）
+  const stageData = {{ {'labels': stage_labels, 'values': stage_values} | tojson }};
+  new Chart(document.getElementById('stageChart'), {
+    type: 'bar',
+    data: {
+      labels: stageData.labels,
+      datasets: [{ label: '机会数量', data: stageData.values,
+                   backgroundColor: 'rgba(59,110,246,.75)', borderRadius: 6 }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+
+  // ② 订单金额月度趋势折线图
+  const orderData = {{ {'labels': order_labels, 'values': order_values} | tojson }};
+  new Chart(document.getElementById('orderTrendChart'), {
+    type: 'line',
+    data: {
+      labels: orderData.labels,
+      datasets: [{ label: '订单金额(元)', data: orderData.values,
+                   borderColor: '#22b07d', backgroundColor: 'rgba(34,176,125,.12)',
+                   fill: true, tension: .3 }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  // ③ 客户行业分布 doughnut
+  const industryData = {{ {'labels': industry_labels, 'values': industry_values} | tojson }};
+  const PALETTE = ['#3b6ef6', '#22b07d', '#f5a623', '#e4572e', '#8a63d2',
+                   '#17a2b8', '#dc3545', '#6c757d', '#fd7e14', '#20c997'];
+  new Chart(document.getElementById('industryChart'), {
+    type: 'doughnut',
+    data: {
+      labels: industryData.labels,
+      datasets: [{ data: industryData.values,
+                   backgroundColor: industryData.labels.map((_, i) => PALETTE[i % PALETTE.length]) }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'right' } } }
+  });
+</script>
+{% endblock %}

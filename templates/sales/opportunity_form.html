@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">{{ title }}</div>
+  <div class="card-body">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">客户 <span class="text-danger">*</span></label>
+          <select class="form-select" name="customer_id" required>
+            <option value="">请选择客户</option>
+            {% for c in customers %}
+            <option value="{{ c.id }}" {% if v.customer_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">机会名称 <span class="text-danger">*</span></label>
+          <input class="form-control" name="name" value="{{ v.name }}" required placeholder="请输入机会名称">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">预计金额（元）</label>
+          <input type="number" class="form-control" name="amount" value="{{ v.amount }}" min="0" step="0.01">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">阶段</label>
+          <select class="form-select" name="stage">
+            {% for d in stages %}<option value="{{ d.label }}" {% if v.stage==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">成交概率（%）</label>
+          <input type="number" class="form-control" name="probability" value="{{ v.probability }}" min="0" max="100">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">预计成交日期</label>
+          <input type="date" class="form-control" name="expected_date" value="{{ v.expected_date }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">负责人</label>
+          <select class="form-select" name="user_id">
+            {% for u in users %}
+            <option value="{{ u.id }}" {% if v.user_id == u.id %}selected{% endif %}>{{ u.real_name or u.username }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">状态</label>
+          <select class="form-select" name="status">
+            <option value="1" {% if v.status == 1 %}selected{% endif %}>进行中</option>
+            <option value="0" {% if v.status == 0 %}selected{% endif %}>已关闭</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">描述</label>
+          <textarea class="form-control" name="description" rows="3">{{ v.description }}</textarea>
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> 保存</button>
+        <a class="btn btn-outline-secondary" href="{% if request.args.get('customer_id') %}{{ url_for('customers.detail', cid=request.args.get('customer_id')) }}{% else %}{{ url_for('sales.opportunities') }}{% endif %}">返回</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

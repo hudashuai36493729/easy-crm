@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block page_title %}销售机会{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <form class="row g-2 align-items-end" data-search-form>
+      <div class="col-6 col-md-4 col-xl-3">
+        <label class="form-label">客户关键词</label>
+        <input class="form-control" name="keyword" value="{{ f.get('keyword','') }}" placeholder="客户名称">
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label">阶段</label>
+        <select class="form-select" name="stage">
+          <option value="">全部</option>
+          {% for d in stages %}<option value="{{ d.label }}" {% if f.get('stage')==d.label %}selected{% endif %}>{{ d.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-xl-2">
+        <label class="form-label">状态</label>
+        <select class="form-select" name="status">
+          <option value="">全部</option>
+          <option value="1" {% if f.get('status')=='1' %}selected{% endif %}>进行中</option>
+          <option value="0" {% if f.get('status')=='0' %}selected{% endif %}>已关闭</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-auto d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-search"></i> 查询</button>
+        <button type="button" class="btn btn-outline-secondary" data-reset-form>重置</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>销售机会列表</span>
+    {% if has_perm('opportunity:create') %}
+    <a class="btn btn-sm btn-primary" href="{{ url_for('sales.opportunity_create') }}"><i class="bi bi-plus-lg"></i> 新增机会</a>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>机会名称</th><th>客户</th><th>金额</th><th>阶段</th>
+          <th>概率</th><th>预计成交日期</th><th>负责人</th><th>状态</th><th class="text-end">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in opportunities %}
+        <tr>
+          <td>{{ o.id }}</td>
+          <td>{{ o.name }}</td>
+          <td><a href="{{ url_for('customers.detail', cid=o.customer_id) }}">{{ o.customer_name }}</a></td>
+          <td>¥{{ fmt_money(o.amount) }}</td>
+          <td>{{ o.stage }}</td>
+          <td>{{ o.probability }}%</td>
+          <td>{% if o.expected_date %}{{ o.expected_date[:10] }}{% else %}—{% endif %}</td>
+          <td>{{ o.owner_name or '未分配' }}</td>
+          <td>{% if o.status == 1 %}<span class="badge bg-success">进行中</span>{% else %}<span class="badge bg-secondary">已关闭</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            {% if has_perm('opportunity:edit') %}
+            <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('sales.opportunity_edit', oid=o.id) }}">编辑</a>
+            {% if o.status == 1 %}
+            <form class="d-inline" method="post" action="{{ url_for('sales.opportunity_close', oid=o.id) }}"
+                  data-confirm="确定关闭机会「{{ o.name }}」吗？">
+              <button class="btn btn-sm btn-outline-warning">关闭</button>
+            </form>
+            {% endif %}
+            {% endif %}
+            {% if has_perm('opportunity:delete') %}
+            <form class="d-inline" method="post" action="{{ url_for('sales.opportunity_delete', oid=o.id) }}"
+                  data-confirm="确定删除机会「{{ o.name }}」吗？">
+              <button class="btn btn-sm btn-outline-danger">删除</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">暂无销售机会数据</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-body pb-2">{% include "partials/_pagination.html" %}</div>
+</div>
+{% endblock %}
