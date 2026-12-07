@@ -151,12 +151,14 @@ python scripts/full_check.py   # 全量回归：137 项断言（路由/权限矩
 
 ## 📄 文档
 
-- [开发文档.md](./开发文档.md) —— 完整开发过程与每个决策节点的选择说明（技术选型、数据库设计、权限模型、流失检测等 14 个决策记录）
+- [开发文档.md](./开发文档.md) —— 完整开发过程与每个决策节点的选择说明（技术选型、数据库设计、权限模型、流失检测等 16 个决策记录）
 - [使用手册.md](./使用手册.md) —— 面向使用者的操作说明（各模块操作流程与验收清单）
 
 ## 🙏 致谢
 
 本项目功能设计参考开源项目 [malizhigithub/CRM](https://github.com/malizhigithub/CRM)（Java SSM + MySQL + Redis 架构），在此致谢原作者。本仓库为全新代码实现，不包含原项目代码。
+
+品牌 Logo 图形基于 [Microsoft Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) 的 Handshake 图标（MIT License）改色与剪影合成，详见开发文档 D16。
 
 ## ⚠️ 说明
 
