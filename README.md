@@ -2,6 +2,8 @@
 
 ![CI](https://github.com/hudashuai36493729/easy-crm/actions/workflows/ci.yml/badge.svg)
 
+> 🔗 **在线预览**：<https://hudashuai36493729.github.io/easy-crm/> —— 部署在 GitHub Pages 的静态展示站（真实界面截图 + 功能说明 + 快速开始）。
+
 > 📢 **展示说明**：本仓库托管于 GitHub 仅作**代码与文档展示**（不含在线运行服务）。如需实际使用，请克隆到本地运行：`git clone` → `pip install -r requirements.txt` → 双击 `start.bat`；也可按下方「在线部署（可选）」章节自行部署到自己的服务器。
 
 > 轻量、现代、开箱即用的客户关系管理系统。基于开源项目 [malizhigithub/CRM](https://github.com/malizhigithub/CRM)（Java SSM 架构）二次开发，采用 **Python + Flask + SQLite + Bootstrap5** 全新技术栈重构：功能对齐原项目，架构更轻、部署更简单，并新增数据级权限隔离、流失自动检测、现代化 UI 等改进。
@@ -98,12 +100,13 @@ python run.py          # Windows 可直接双击 start.bat
 
 ## ☁️ 在线部署（可选，供自行部署）
 
-> 注意：本仓库自身不提供在线实例；以下方案为有在线演示/使用需求的访客提供，按需选用。
+> 注意：本仓库**已启用 GitHub Pages 静态展示站**（<https://hudashuai36493729.github.io/easy-crm/>，仅静态页面展示界面与说明，不能运行 Flask 服务）；以下方案为有在线运行需求的访客提供，按需选用。
 
 本仓库已内置 3 种部署方案：
 
 | 方案 | 说明 | 数据持久性 |
 | --- | --- | --- |
+| 🌐 GitHub Pages 展示站 | 已启用：真实界面截图 + 功能说明 + 快速开始（`docs/` 目录，纯静态） | —— 静态页 |
 | 🟢 GitHub Actions CI | 每次推送自动运行全部测试（冒烟 19 项 + 回归 137 项），仓库页可实时查看徽章状态 | —— |
 | 🔵 Render 免费层 | 用 GitHub 账号登录 render.com → Blueprint 一键部署（`render.yaml` 已配好） | 免费层为临时盘，重启后重置为演示数据 |
 | 🟣 Hugging Face Spaces | Docker 容器部署（`Dockerfile` 已配好），免费 20GB 持久盘，数据不丢 | ✅ 持久（需在 Space 设置挂载 `/data` 并配置 `DATA_DIR=/data`） |
