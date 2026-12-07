@@ -1,5 +1,7 @@
 # Easy CRM —— 客户关系管理系统（网页版）
 
+![CI](https://github.com/hudashuai36493729/easy-crm/actions/workflows/ci.yml/badge.svg)
+
 > 轻量、现代、开箱即用的客户关系管理系统。基于开源项目 [malizhigithub/CRM](https://github.com/malizhigithub/CRM)（Java SSM 架构）二次开发，采用 **Python + Flask + SQLite + Bootstrap5** 全新技术栈重构：功能对齐原项目，架构更轻、部署更简单，并新增数据级权限隔离、流失自动检测、现代化 UI 等改进。
 
 **无需 MySQL / Redis / Tomcat，无需 Node.js 构建链，双击即可运行。** 首次启动自动建库并注入演示数据。
