@@ -10,8 +10,8 @@ data/.secret_key
 uploads/*
 !uploads/.gitkeep
 
-# 空文档目录
-docs/
+# 空文档目录（docs/ 现为 GitHub Pages 展示站，不再忽略）
+# docs/
 
 # 测试脚本的临时输出
 scripts/*.log
