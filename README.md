@@ -2,6 +2,8 @@
 
 ![CI](https://github.com/hudashuai36493729/easy-crm/actions/workflows/ci.yml/badge.svg)
 
+> 📢 **展示说明**：本仓库托管于 GitHub 仅作**代码与文档展示**（不含在线运行服务）。如需实际使用，请克隆到本地运行：`git clone` → `pip install -r requirements.txt` → 双击 `start.bat`；也可按下方「在线部署（可选）」章节自行部署到自己的服务器。
+
 > 轻量、现代、开箱即用的客户关系管理系统。基于开源项目 [malizhigithub/CRM](https://github.com/malizhigithub/CRM)（Java SSM 架构）二次开发，采用 **Python + Flask + SQLite + Bootstrap5** 全新技术栈重构：功能对齐原项目，架构更轻、部署更简单，并新增数据级权限隔离、流失自动检测、现代化 UI 等改进。
 
 **无需 MySQL / Redis / Tomcat，无需 Node.js 构建链，双击即可运行。** 首次启动自动建库并注入演示数据。
@@ -94,7 +96,9 @@ python run.py          # Windows 可直接双击 start.bat
 └─ 使用手册.md            面向使用者的操作说明
 ```
 
-## ☁️ 云端部署（GitHub）
+## ☁️ 在线部署（可选，供自行部署）
+
+> 注意：本仓库自身不提供在线实例；以下方案为有在线演示/使用需求的访客提供，按需选用。
 
 本仓库已内置 3 种部署方案：
 
