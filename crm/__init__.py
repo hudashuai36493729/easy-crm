@@ -12,6 +12,10 @@ from .db import close_db, init_db
 
 
 def load_secret_key():
+    # 云端部署可用 SECRET_KEY 环境变量固定会话密钥（避免临时盘重启导致全员掉线）
+    env_key = os.environ.get("SECRET_KEY")
+    if env_key:
+        return env_key
     os.makedirs(config.DATA_DIR, exist_ok=True)
     if os.path.exists(config.SECRET_FILE):
         with open(config.SECRET_FILE, "r", encoding="utf-8") as f:

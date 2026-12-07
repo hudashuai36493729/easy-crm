@@ -9,10 +9,12 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOST = "127.0.0.1"
 # 决策 D12：参考项目默认 8080，实测本机 8080 被 node 进程(PID 21212)占用，
 # 因此主端口定为 8081；启动时若仍被占用则自动顺延至 +10 以内第一个空闲端口。
-PORT = 8081
+# 云端部署（Render/HF Spaces 等）通过 PORT 环境变量注入端口。
+PORT = int(os.environ.get("PORT") or 8081)
 PORT_TRIES = 10
 
-DATA_DIR = os.path.join(BASE_DIR, "data")
+# 云端部署可通过 DATA_DIR 环境变量重定向数据目录（如持久化挂载盘）
+DATA_DIR = os.environ.get("DATA_DIR") or os.path.join(BASE_DIR, "data")
 DB_PATH = os.path.join(DATA_DIR, "crm.db")
 UPLOAD_DIR = os.path.join(DATA_DIR, "uploads")
 BACKUP_DIR = os.path.join(DATA_DIR, "backups")

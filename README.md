@@ -92,6 +92,45 @@ python run.py          # Windows 可直接双击 start.bat
 └─ 使用手册.md            面向使用者的操作说明
 ```
 
+## ☁️ 云端部署（GitHub）
+
+本仓库已内置 3 种部署方案：
+
+| 方案 | 说明 | 数据持久性 |
+| --- | --- | --- |
+| 🟢 GitHub Actions CI | 每次推送自动运行全部测试（冒烟 19 项 + 回归 137 项），仓库页可实时查看徽章状态 | —— |
+| 🔵 Render 免费层 | 用 GitHub 账号登录 render.com → Blueprint 一键部署（`render.yaml` 已配好） | 免费层为临时盘，重启后重置为演示数据 |
+| 🟣 Hugging Face Spaces | Docker 容器部署（`Dockerfile` 已配好），免费 20GB 持久盘，数据不丢 | ✅ 持久（需在 Space 设置挂载 `/data` 并配置 `DATA_DIR=/data`） |
+
+### 方式一：GitHub Actions 自动测试（零配置，已生效）
+
+代码推送到仓库后自动运行，无需任何操作。配置见 [.github/workflows/ci.yml](./.github/workflows/ci.yml)。
+
+### 方式二：Render 一键部署（约 2 分钟）
+
+1. 打开 [render.com](https://render.com)，点 **Get Started** 用 **GitHub 账号**直接登录（无需注册新密码）；
+2. 进入 Dashboard → **New +** → **Blueprint** → 选择本仓库 `easy-crm` → **Apply**；
+3. 等构建完成（约 2~3 分钟），即可通过 `https://easy-crm-xxxx.onrender.com` 访问，HTTPS 自动配置；
+4. 免费层限制：15 分钟无访问自动休眠（首次访问约 1 分钟唤醒）、磁盘临时（重启恢复演示数据）。如需长期保存数据，可选 Render 的持久盘（付费）或改用下面的 HF Spaces。
+
+### 方式三：Hugging Face Spaces 部署（数据持久，约 5 分钟）
+
+1. 在 [huggingface.co](https://huggingface.co) 注册免费账号（支持 Google 快速登录）；
+2. 右上角头像 → **Settings** → **Access Tokens** → 创建一个 `write` 权限的令牌并保存；
+3. **New Space** → 选 **Docker** → 填名字（如 `easy-crm`）→ 创建；
+4. Space 页 → **Settings** → **Persistent Storage**：添加 20GB 免费盘，挂载路径填 `/data`；
+5. 在 Space 的 **Variables** 里添加：`DATA_DIR` = `/data`；
+6. 把仓库推给 Space：
+
+```bash
+git remote add space https://huggingface.co/spaces/<你的用户名>/easy-crm
+git push space main
+```
+
+7. 部署完成后访问 `https://huggingface.co/spaces/<你的用户名>/easy-crm`，或把 Space 设为公开后直接分享给客户使用。
+
+> 提示：云端部署同样使用下方演示账号登录；正式使用前请务必修改默认密码。
+
 ## 🧪 测试与验证
 
 ```bash
