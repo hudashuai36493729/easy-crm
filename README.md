@@ -2,6 +2,8 @@
 
 ![CI](https://github.com/hudashuai36493729/easy-crm/actions/workflows/ci.yml/badge.svg)
 
+📦 **下载**：[GitHub Release 源码包](https://github.com/hudashuai36493729/easy-crm/releases/latest)
+
 > 🔗 **在线预览**：<https://hudashuai36493729.github.io/easy-crm/> —— 部署在 GitHub Pages 的静态展示站（真实界面截图 + 功能说明 + 快速开始）。
 
 > 📢 **展示说明**：本仓库托管于 GitHub 仅作**代码与文档展示**（不含在线运行服务）。如需实际使用，请克隆到本地运行：`git clone` → `pip install -r requirements.txt` → 双击 `start.bat`；也可按下方「在线部署（可选）」章节自行部署到自己的服务器。
